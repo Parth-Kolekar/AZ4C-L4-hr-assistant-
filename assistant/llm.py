@@ -5,6 +5,8 @@ Set these environment variables (we set our own when we test, so every student i
     LLM_BASE_URL   default http://localhost:11434/v1  (Ollama on your machine, free)
     LLM_MODEL      default llama3.2                  (any model you have pulled: ollama pull llama3.2)
     LLM_API_KEY    not needed for Ollama
+    LLM_THINKING   optional. Set to "off" to send  "thinking": false  (Sarvam's switch for turning its reasoning
+                   mode off: faster and cheaper). Not sent by default, because other endpoints may reject it.
 
 Azure for Students (Azure OpenAI): LLM_BASE_URL=https://<your-resource>.openai.azure.com/openai/v1,
 LLM_MODEL=<your deployment name>, LLM_API_KEY=<your key>.
@@ -47,6 +49,8 @@ def chat(messages: list[dict], temperature: float = 0.0, max_tokens: int = 400, 
     key = os.environ.get("LLM_API_KEY", "")
     body = {"model": os.environ.get("LLM_MODEL", "llama3.2"), "messages": messages,
             "temperature": temperature, "max_tokens": max_tokens}
+    if os.environ.get("LLM_THINKING", "").strip().lower() in ("off", "false", "0", "no"):
+        body["thinking"] = False
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
